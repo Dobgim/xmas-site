@@ -6,7 +6,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 img{display:block;max-width:100%;object-fit:cover}
 h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(34px,4.4vw,54px)}
+h1,h2{font-size:clamp(34px,4.4vw,54px)}
 h3{font-size:26px}
 p{margin:0;max-width:62ch;text-wrap:pretty}
 a{color:inherit}
@@ -23,8 +23,9 @@ a{color:inherit}
 .note{font-size:15px;opacity:.85}
 
 .hero{position:relative;min-height:min(100svh,940px);display:flex;flex-direction:column;background:var(--night);color:#fff;overflow:hidden}
-.hero>img,.hero canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero>img{object-position:66% 60%}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+/* Holds the cabin at 50% across, 79% down on every screen. script.js uses the same numbers */
+.hero>img{position:absolute;left:50%;top:79%;translate:-66.5% -60%;transform-origin:66.5% 60%;width:max(150vw,190svh,1460px);max-width:none;height:auto;aspect-ratio:2600/1735}
 .hero canvas{pointer-events:none;z-index:1}
 .greet h1 span{display:inline-block;animation:rise 1.1s cubic-bezier(.16,.9,.3,1) .15s backwards}
 .greet h1 span+span{animation-delay:.35s}
@@ -32,7 +33,7 @@ a{color:inherit}
 .greet>#when,.greet>dl{animation-delay:1s}
 .greet>.acts{animation-delay:1.25s}
 @keyframes rise{from{opacity:0;transform:translateY(46px)}}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0a1422b8,#0a142200 75%),linear-gradient(#0a142299,#0a142200 28%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0a142200 76%,#0a1422d9 96%),linear-gradient(#0a1422b3,#0a142299 42%,#0a142200 66%)}
 nav,.greet{position:relative;z-index:2;padding-inline:max(var(--pad),calc((100vw - 1240px)/2))}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;padding-block:18px}
 nav a{text-decoration:none;display:inline-block;padding:10px 0;font-weight:500}
@@ -40,17 +41,17 @@ nav a:hover{text-decoration:underline;text-underline-offset:6px}
 nav div{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
 nav div a{flex:none}
 .brand img{height:44px;width:auto}
-.flogo{height:52px;width:auto}
-.greet{margin-block:auto;padding-block:12px clamp(24px,7vh,72px)}
-h1{font-size:clamp(58px,min(10.5vw,16.5vh),148px);line-height:.94;max-width:6.5em}
-.wish{font-size:clamp(19px,1.9vw,25px);line-height:1.45;margin-top:22px;max-width:32ch}
+.greet{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:26px clamp(20px,4vh,40px)}
+.hero h1{font-size:clamp(58px,min(10.5vw,15vh),148px);line-height:.94}
+.wish{font-size:clamp(19px,1.9vw,25px);line-height:1.45;margin-top:18px;max-width:44ch;text-wrap:balance}
 .wish strong{font-weight:700}
-#when{margin-top:22px}
-dl{display:flex;gap:clamp(18px,3vw,40px);margin:10px 0 28px}
+#when{margin-top:16px}
+dl{display:flex;gap:clamp(18px,3vw,40px);margin:8px 0 20px}
 dl div{display:flex;flex-direction:column-reverse}
 dd{margin:0;font:clamp(34px,4vw,52px)/1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
 dt{font-size:15px;margin-top:6px}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
+.greet dd{font-size:clamp(32px,5.6vh,48px)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:auto}
 
 .dinner{display:grid;grid-template-columns:1fr 1fr;background:var(--blush)}
 .dinner>img{width:100%;height:100%}
@@ -91,6 +92,18 @@ figcaption p{margin-top:14px;font-size:19px}
 #lyrics p{white-space:pre-line;font:clamp(20px,2vw,27px)/1.5 Gloock,Georgia,serif;margin:0 0 1.1em}
 #lyrics p:last-child{margin:0}
 
+.top{background:var(--night);color:#fff}
+nav [aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.explore{padding-block:clamp(44px,5vw,72px)}
+.explore h2{text-align:center;margin-bottom:clamp(24px,3vw,36px)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tiles a{position:relative;aspect-ratio:4/5;overflow:hidden;color:#fff;text-decoration:none;background:var(--night)}
+.tiles img{width:100%;height:100%;transition:transform .6s}
+.tiles a:hover img{transform:scale(1.05)}
+.tiles a::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a142200 40%,#0a1422d9)}
+.tiles a>span{position:absolute;z-index:1;left:20px;right:16px;bottom:18px;display:grid;gap:4px}
+.tiles b{font:400 clamp(23px,2.1vw,29px)/1.1 Gloock,Georgia,serif}
+
 .gallery h2{margin-bottom:clamp(28px,4vw,48px);max-width:14em}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,19vw,250px);gap:12px;grid-auto-flow:dense}
 #grid button{padding:0;overflow:hidden;border-radius:0;background:var(--blush);min-height:0}
@@ -119,7 +132,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}
 .sky>img{position:absolute;inset:0;width:100%;height:100%;object-position:50% 40%}
 .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a1422d9,#0a142200 65%),linear-gradient(#0e1a2b00 70%,#0e1a2b)}
 .sky>div{position:relative;z-index:1;padding:64px max(var(--pad),calc((100vw - 1240px)/2))}
-.sky h2{font-size:clamp(52px,8.4vw,116px);line-height:.95;max-width:5em}
+.sky h1{font-size:clamp(52px,8.4vw,116px);line-height:.95;max-width:5em}
 .sky p{font-size:20px;margin-top:20px;max-width:30ch}
 .resolve{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
 .resolve h3{font-size:clamp(32px,3.6vw,46px);margin-bottom:14px}
@@ -135,10 +148,11 @@ fieldset{border:0;padding:0;margin:18px 0 0}
 .newyear .customs{padding-top:0}
 .customs h3{margin-bottom:8px}
 
-footer{background:var(--night);color:#fff;display:grid;gap:18px;justify-items:start}
-.bye{font:clamp(30px,4vw,48px)/1.1 Gloock,Georgia,serif}
+footer{background:var(--night);color:#fff;display:grid;gap:10px;justify-items:center;text-align:center;padding-block:44px!important}
+footer details{max-width:900px}
+footer ul{text-align:left}
+.bye{font:clamp(24px,2.6vw,34px)/1.1 Gloock,Georgia,serif}
 footer ul{columns:3 220px;padding-left:1.1em;font-size:15px}
-footer>a{padding:10px 0}
 
 dialog{border:0;padding:0;background:var(--night);color:#fff;max-width:min(94vw,1200px);max-height:94vh}
 dialog::backdrop{background:#070d16e6}
@@ -157,22 +171,23 @@ dialog button:hover{text-decoration:underline}
   #grid{grid-template-columns:1fr 1fr;grid-auto-rows:40vw}
   .card>img{order:-1}
   #pics{grid-template-columns:repeat(3,1fr)}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tiles a>span{left:14px;right:10px;bottom:14px;font-size:15px;line-height:1.35}
   .resolve>img{aspect-ratio:4/3}
-  nav div{width:100%;flex-wrap:wrap;gap:0 22px}
+  nav{justify-content:center}
+  nav div{width:100%;flex-wrap:wrap;justify-content:center;gap:0 22px}
 }
 @media(max-width:600px){
   .hero{min-height:max(100svh,760px)}
-  .hero>img{height:calc(100% + 220px);object-position:74% 0}
   .sky{align-items:flex-end}
   .sky>img{height:78%;object-position:46% 40%}
   .sky::after{background:linear-gradient(#0e1a2b00 30%,#0e1a2be0 58%,#0e1a2b 78%)}
   .sky>div{padding-block:0 8px}
-  .greet{flex:1;display:flex;flex-direction:column;margin:0;padding-block:18px 28px}
+  .greet{padding-block:26px 24px}
   .wish{margin-top:14px;font-size:18px}
   #when{margin-top:12px;font-size:15px}
   dl{margin:6px 0 18px}
   .greet dd{font-size:30px}
-  .acts{margin-top:auto}
   .quiet{padding-inline:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

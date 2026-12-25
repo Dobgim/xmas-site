@@ -8,8 +8,9 @@ const store = {
 /* Countdown: to Christmas, or to the end of the day when it is Christmas */
 const isDay = d => d.getMonth() === 11 && d.getDate() === 25;
 const units = ['days', 'hours', 'minutes', 'seconds'];
+if ($('count')) {
 $('count').innerHTML = units.map(u => `<div id="u-${u}"><dt>${u}</dt><dd></dd></div>`).join('');
-function tick() {
+const tick = () => {
   const now = new Date(), y = now.getFullYear(), today = isDay(now);
   let end = today ? new Date(y, 11, 26) : new Date(y, 11, 25);
   if (end < now) end = new Date(y + 1, 11, 25);
@@ -21,11 +22,12 @@ function tick() {
   $('when').textContent = today
     ? 'Left of Christmas Day'
     : `Until Christmas ${end.getFullYear()}`;
-}
+};
 tick(); setInterval(tick, 1000);
+}
 
 /* New Year countdown. The first week of January shows the greeting instead */
-{
+if ($('nyCount')) {
   $('nyCount').innerHTML = units.map(u => `<div><dt>${u}</dt><dd></dd></div>`).join('');
   const out = $('nyCount').querySelectorAll('dd');
   const step = () => {
@@ -38,8 +40,16 @@ tick(); setInterval(tick, 1000);
   step(); setInterval(step, 1000);
 }
 
+/* Home page: WhatsApp link and days left on the New Year tile */
+if ($('share')) {
+  const link = location.protocol.startsWith('http') ? '\n' + location.href.split(/[?#]/)[0] : '';
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent('Merry Christmas! ' + document.querySelector('.wish').textContent + link);
+  const now = new Date(), days = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
+  if (days < 32) $('nyTile').textContent = days === 1 ? 'Tonight at midnight' : `${days} days to go`;
+}
+
 /* Resolutions */
-{
+if ($('resForm')) {
   let list = store.get('resolutions', []);
   const show = () => {
     store.set('resolutions', list);
@@ -65,7 +75,7 @@ tick(); setInterval(tick, 1000);
 /* Hero scene: one canvas over the photo draws the northern lights, stars, sleigh, window glow and snow.
    Everything in the sky is cut to images/sky-mask.webp, so it passes behind the trees.
    The photo's slow zoom is set in the same loop, so it all stays fixed to the photo. */
-{
+if ($('snow')) {
   const c = $('snow'), g = c.getContext('2d'), im = $('scene'), hero = $('top'), btn = $('snowBtn');
   const CABIN = [.665, .6]; // centre of the cabin, as a fraction of the photo
   let on = !matchMedia('(prefers-reduced-motion:reduce)').matches, seen = true, raf = 0, last = 0, t = 0;
@@ -90,14 +100,11 @@ tick(); setInterval(tick, 1000);
     const d = lite ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     W = c.offsetWidth; H = c.offsetHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
    
-    // Where object-fit: cover puts the photo
-    const w = im.offsetWidth, h = im.offsetHeight, iw = im.naturalWidth || 2000, ih = im.naturalHeight || 1335;
-    const k = Math.max(w / iw, h / ih), [px, py] = getComputedStyle(im).objectPosition.split(' ').map(v => parseFloat(v) / 100);
-    const ox = (w - iw * k) * px, oy = (h - ih * k) * py;
-    map = (u, v) => [ox + u * iw * k, oy + v * ih * k]; map.w = iw * k; map.h = ih * k;
+    // Matches .hero>img in style.css: the cabin sits at 50% across and 79% down
+    const w = im.offsetWidth, h = im.offsetHeight, ox = W * .5 - w * CABIN[0], oy = H * .79 - h * CABIN[1];
+    map = (u, v) => [ox + u * w, oy + v * h]; map.w = w; map.h = h;
     navH = document.querySelector('.hero nav').offsetHeight;
     LH = Math.ceil(Math.min(H, oy + map.h * .4)); layer.width = W; layer.height = LH;
-    im.style.transformOrigin = map(...CABIN).map(v => v + 'px').join(' ');
     flakes = Array.from({ length: Math.min(190, W / 6) * (lite ? .5 : 1) }, () => { const z = Math.random() ** 2.2; return { x: Math.random() * W, y: Math.random() * H, z, r: .9 + z * 4.2, p: rnd(0, 6) }; })
       .sort((a, b) => a.z - b.z);
     stars = Array.from({ length: 46 }, () => ({ u: rnd(.02, .74), v: rnd(.01, .26), r: rnd(2, 5.5), s: rnd(.7, 2.2), p: rnd(0, 6) }));
@@ -171,7 +178,7 @@ tick(); setInterval(tick, 1000);
     if (ride !== null) {
       ride += dt / 15;
       const s = Math.min(.42, Math.max(.3, W / 3600)), long = 330 * s;
-      const at = e => [-long + e * (W + long * 1.6), navH + (W < 600 ? 6 : 34 + H * .06 * (1 - Math.sin(e * 3.14))) + 3 * Math.sin(e * 26)];
+      const at = e => [-long + e * (W + long * 1.6), navH + 8 + 3 * Math.sin(e * 26)];
       const [x, y] = at(ride), [x2, y2] = at(ride + .01);
       for (let i = 0; i < 2 && dt; i++) sparks.push({ x: x - 30 * s + rnd(-6, 6) * s, y: y + rnd(-8, 20) * s, vx: rnd(-14, 4), vy: rnd(2, 16), a: 1, r: rnd(1.5, 4.5) });
       sleigh(x, y, s, Math.atan2(y2 - y, x2 - x));
@@ -232,7 +239,7 @@ tick(); setInterval(tick, 1000);
 }
 
 /* Turkey timer: 20 min per kg, plus 70 min under 4 kg or 90 min from 4 kg */
-{
+if ($('calc')) {
   const kg = $('kg'), eat = $('eat'), saved = store.get('turkey', {});
   if (saved.kg) kg.value = saved.kg;
   if (saved.eat) eat.value = saved.eat;
@@ -256,7 +263,7 @@ tick(); setInterval(tick, 1000);
 }
 
 /* Recipes */
-$('recipeList').innerHTML = [
+if ($('recipeList')) $('recipeList').innerHTML = [
   { img: 'gingerbread', alt: 'Iced gingerbread biscuits on a white plate', name: 'Gingerbread biscuits', sum: 'Makes about 24. Ready in an hour, including chilling.',
     need: ['350 g plain flour', '1 tsp bicarbonate of soda', '2 tsp ground ginger', '1 tsp cinnamon', '125 g cold butter, cubed', '175 g light brown sugar', '1 egg', '4 tbsp golden syrup'],
     how: ['Mix the flour, bicarbonate and spices. Rub in the butter, then stir in the sugar.', 'Beat the egg with the syrup, add, and bring together into a dough. Wrap and chill for 15 minutes.', 'Roll out to 5 mm, cut into shapes and space out on lined trays.', 'Bake at 180°C (160°C fan) for 12 to 15 minutes. Cool fully before icing.'] },
@@ -270,7 +277,7 @@ $('recipeList').innerHTML = [
 <details><summary>Show the recipe</summary><ul>${r.need.map(x => `<li>${x}</li>`).join('')}</ul><ol>${r.how.map(x => `<li>${x}</li>`).join('')}</ol></details></article>`).join('');
 
 /* Carols. Tunes are "note beats" pairs, played as a music box */
-{
+if ($('tabs')) {
   const songs = [
     { name: 'Silent Night', beat: .27, text: ['Silent night, holy night,\nAll is calm, all is bright\nRound yon Virgin, Mother and Child.\nHoly Infant so tender and mild,\nSleep in heavenly peace,\nSleep in heavenly peace.'],
       tune: 'G4 3 A4 1 G4 2 E4 6 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 B4 6 C5 4 C5 2 G4 6 A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 A4 4 A4 2 C5 3 B4 1 A4 2 G4 3 A4 1 G4 2 E4 6 D5 4 D5 2 F5 3 D5 1 B4 2 C5 6 E5 6 C5 2 G4 2 E4 2 G4 3 F4 1 D4 2 C4 10' },
@@ -313,7 +320,7 @@ $('recipeList').innerHTML = [
 }
 
 /* Gallery */
-{
+if ($('grid')) {
   const pics = [
     ['forest', 'Morning sun on a snowy forest path', 'w t'], ['tree-night', 'The tree lit up after dark', 't'], ['blue-door', 'A pine cone wreath on a blue door', ''],
     ['gifts', 'Wrapping presents at the kitchen table', ''], ['roast', 'Roast turkey with orange and rosemary', 't'],
@@ -329,7 +336,7 @@ $('recipeList').innerHTML = [
 }
 
 /* Card maker. Photos come from card-photos.js as data so saving also works when index.html is opened straight from a folder */
-{
+if ($('cardForm')) {
   const names = { ornaments: 'Painted bauble', cabin: 'Cabin at night', forest: 'Snowy path', 'blue-door': 'Wreath on a door', fireworks: 'Fireworks over a city', sparkler: 'Sparkler' };
   const saved = store.get('card', {}), f = ['to', 'msg', 'from'];
   f.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; });

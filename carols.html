@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carols and customs</title>
+<meta name="claude:search" content="Carol lyrics with music-box tunes, old Christmas customs and a photo gallery. Part of a Christmas greeting website from Engr. Dobgima Joshua.">
+<meta property="og:title" content="Merry Christmas from Engr. Dobgima Joshua">
+<meta property="og:description" content="Engr. Dobgima Joshua wishes you all a happy Christmas and a prosperous New Year in advance.">
+<meta name="description" content="Carol lyrics with music-box tunes, old Christmas customs and a photo gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav aria-label="Main">
+    <a class="brand" href="index.html"><img src="images/logo-light.svg" alt="Christmas at home" width="442" height="64"></a>
+    <div>
+      <a href="dinner.html">Dinner</a>
+      <a href="carols.html" aria-current="page">Carols</a>
+      <a href="newyear.html">New Year</a>
+      <a href="card.html">Make a card</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+<section class="carols band" id="carols">
+  <div>
+    <h1>Sing something</h1>
+    <p>Pick a song, press play for a music-box version of the tune, and join in.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Choose a carol"></div>
+    <button class="btn pale" id="play" type="button">Play the tune</button>
+  </div>
+  <div id="lyrics" aria-live="polite"></div>
+</section>
+
+<section class="trad" id="traditions">
+  <figure class="wide">
+    <img src="images/market-square.webp" alt="A Christmas market at night, seen from above, with a lit tree among the stalls" loading="lazy">
+    <figcaption>
+      <h2>Old customs, still going</h2>
+      <p>Christmas markets grew out of the winter fairs of German-speaking Europe, where townspeople stocked up for the cold months.</p>
+    </figcaption>
+  </figure>
+  <div class="band cols">
+    <article>
+      <img src="images/living-room.webp" alt="A decorated Christmas tree in a bright living room" loading="lazy">
+      <h3>The tree indoors</h3>
+      <p>A German custom that swept Britain after an 1848 magazine engraving showed Queen Victoria’s family gathered around theirs.</p>
+    </article>
+    <article>
+      <img src="images/wreath.webp" alt="A wreath of evergreens and dried orange on a green door" loading="lazy">
+      <h3>The wreath on the door</h3>
+      <p>Evergreens keep their colour when all else is bare, so they came to stand for life lasting through the winter.</p>
+    </article>
+    <article>
+      <img src="images/tallinn.webp" alt="The Christmas market and tree in Tallinn’s Town Hall Square" loading="lazy">
+      <h3>The tree in the square</h3>
+      <p>Tallinn traces its Town Hall Square tree back to 1441. Riga says its own came first, and the two still argue about it.</p>
+    </article>
+  </div>
+</section>
+
+<section class="gallery band" id="gallery">
+  <h2>Around the house and out in the snow</h2>
+  <div id="grid"></div>
+</section>
+
+<dialog id="box" aria-label="Photo">
+  <img id="boxImg" alt="">
+  <p id="boxCap"></p>
+  <div><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="shut">Close</button></div>
+</dialog>
+</main>
+
+<footer class="band">
+  <p class="bye">With love from Engr. Dobgima Joshua</p>
+  <details>
+    <summary>Photo credits</summary>
+    <p>All photographs are from Unsplash.</p>
+    <ul>
+      <li><a href="https://unsplash.com/photos/a-house-in-the-middle-of-a-snow-covered-forest-QJ2nHy1YGFY">Cabin</a> by Dennis Haug</li>
+      <li><a href="https://unsplash.com/photos/red-bauble-hanging-from-a-christmas-tree-branch-R5tmKp6tg0U">Bauble</a> by Carina Maria</li>
+      <li><a href="https://unsplash.com/photos/a-golden-roasted-turkey-garnished-with-oranges-and-rosemary-px71RmzGaPM">Roast</a> by Prchi Palwe</li>
+      <li><a href="https://unsplash.com/photos/brown-cookies-on-white-ceramic-plate-3DrCZblTGoQ">Gingerbread</a> by Casey Chae</li>
+      <li><a href="https://unsplash.com/photos/close-up-photography-of-sliced-orange-fruit-on-brown-cooking-pot-bXi4eg4jyuU">Mulled wine</a> by Hannah Pemberton</li>
+      <li><a href="https://unsplash.com/photos/green-and-silver-cooking-pot-1JKQ3PmKfJg">Hot chocolate</a> by Hanna Balan</li>
+      <li><a href="https://unsplash.com/photos/photo-of-green-door-wreath-mounted-in-green-wooden-door-cOE85BJq33c">Wreath</a> by Jez Timms</li>
+      <li><a href="https://unsplash.com/photos/green-thread-beside-brown-thread-and-green-thread-YKR4gw-dgVs">Gifts</a> by Erica Marsland Huynh</li>
+      <li><a href="https://unsplash.com/photos/lit-village-pkDKjsPAAi4">Market square</a> by Daniels Joffe</li>
+      <li><a href="https://unsplash.com/photos/people-walking-on-street-near-buildings-during-daytime-KzOMu0MvtBQ">Tallinn</a> by Hert Niks</li>
+      <li><a href="https://unsplash.com/photos/snowy-forest-path-with-sun-shining-through-trees-GulQlC2BJVc">Forest</a> by Kevin Mueller</li>
+      <li><a href="https://unsplash.com/photos/cozy-living-room-decorated-for-christmas-with-a-tree-lcr5Br34gxQ">Living room</a> by Jasmin Friesen</li>
+      <li><a href="https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-christmas-tree-BVqlunjw5Qk">Tree night</a> by Jonas Allert</li>
+      <li><a href="https://unsplash.com/photos/green-and-brown-pine-cone-on-red-and-white-ceramic-plate-xId-wchp2Dg">Table</a> by Johannes Plenio</li>
+      <li><a href="https://unsplash.com/photos/green-and-brown-christmas-wreath-e9jV1ZyrOmg">Blue door</a> by Erwan Hesry</li>
+      <li><a href="https://unsplash.com/photos/shallow-focus-photography-of-red-bauble-on-christmas-tree--Qf9JKLysUg">Ornaments</a> by freestocks</li>
+      <li><a href="https://unsplash.com/photos/fireworks-during-night-time-Tak_L_BzIrE">Fireworks</a> by Matthew Landers</li>
+      <li><a href="https://unsplash.com/photos/a-person-holding-a-sparkler-in-their-hands-mUJIi5xhqfw">Sparkler</a> by Julia Elliot</li>
+      <li><a href="https://unsplash.com/photos/woman-in-white-long-sleeve-shirt-holding-clear-wine-glass-ocb4ft1qyjA">Toast</a> by Kateryna Hliznitsova</li>
+    </ul>
+  </details>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
