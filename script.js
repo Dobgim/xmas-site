@@ -62,41 +62,95 @@ tick(); setInterval(tick, 1000);
   show();
 }
 
-/* Hero scene: one canvas over the photo draws the fairy lights, stars, window glow and snow.
-   The photo's slow zoom is set in the same loop, so stars and glow stay fixed to it. */
+/* Hero scene: one canvas over the photo draws the northern lights, stars, sleigh, window glow and snow.
+   Everything in the sky is cut to images/sky-mask.webp, so it passes behind the trees.
+   The photo's slow zoom is set in the same loop, so it all stays fixed to the photo. */
 {
   const c = $('snow'), g = c.getContext('2d'), im = $('scene'), hero = $('top'), btn = $('snowBtn');
   const CABIN = [.665, .6]; // centre of the cabin, as a fraction of the photo
   let on = !matchMedia('(prefers-reduced-motion:reduce)').matches, seen = true, raf = 0, last = 0, t = 0;
-  let W = 0, H = 0, flakes = [], stars = [], bulbs = [], wire = [], wind = 0, aim = 0, shot = null, nextShot = 4, map = null;
+  let W = 0, H = 0, flakes = [], stars = [], wind = 0, aim = 0, shot = null, nextShot = 14, ride = null, nextRide = 3, sparks = [], map = null, navH = 0, LH = 0, frame = 0, slow = 0, lite = false;
 
-  // Soft round glows are drawn once and reused, which keeps every frame cheap
-  const glow = rgb => {
-    const s = document.createElement('canvas'), k = s.getContext('2d'); s.width = s.height = 128;
-    const r = k.createRadialGradient(64, 64, 0, 64, 64, 64);
-    r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(.25, `rgba(${rgb},.45)`); r.addColorStop(1, `rgba(${rgb},0)`);
-    k.fillStyle = r; k.fillRect(0, 0, 128, 128); return s;
+  // Soft shapes are drawn once and reused, which keeps every frame cheap.
+  // willReadFrequently keeps them in normal memory: a graphics card reset would empty them otherwise
+  const sprite = (w, h, paint) => {
+    const s = document.createElement('canvas'), x = s.getContext('2d', { willReadFrequently: true });
+    s.width = w; s.height = h; paint(x); return s;
   };
-  const white = glow('255,255,255'), amber = glow('255,176,64'), tints = [['#ffd98a', glow('255,190,90')], ['#ff6a5c', glow('255,70,60')]];
+  const glow = rgb => sprite(128, 128, x => {
+    const r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(.25, `rgba(${rgb},.45)`); r.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+  });
+  const white = glow('255,255,255'), amber = glow('255,176,64');
   const spot = (s, x, y, r, a) => { g.globalAlpha = a; g.drawImage(s, x - r, y - r, r * 2, r * 2); };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 1.5);
+    const d = lite ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     W = c.offsetWidth; H = c.offsetHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+   
     // Where object-fit: cover puts the photo
     const w = im.offsetWidth, h = im.offsetHeight, iw = im.naturalWidth || 2000, ih = im.naturalHeight || 1335;
     const k = Math.max(w / iw, h / ih), [px, py] = getComputedStyle(im).objectPosition.split(' ').map(v => parseFloat(v) / 100);
     const ox = (w - iw * k) * px, oy = (h - ih * k) * py;
-    map = (u, v) => [ox + u * iw * k, oy + v * ih * k]; map.w = iw * k;
+    map = (u, v) => [ox + u * iw * k, oy + v * ih * k]; map.w = iw * k; map.h = ih * k;
+    navH = document.querySelector('.hero nav').offsetHeight;
+    LH = Math.ceil(Math.min(H, oy + map.h * .4)); layer.width = W; layer.height = LH;
     im.style.transformOrigin = map(...CABIN).map(v => v + 'px').join(' ');
-    flakes = Array.from({ length: Math.min(190, W / 6) }, () => { const z = Math.random() ** 2.2; return { x: Math.random() * W, y: Math.random() * H, z, r: .9 + z * 4.2, p: rnd(0, 6) }; })
+    flakes = Array.from({ length: Math.min(190, W / 6) * (lite ? .5 : 1) }, () => { const z = Math.random() ** 2.2; return { x: Math.random() * W, y: Math.random() * H, z, r: .9 + z * 4.2, p: rnd(0, 6) }; })
       .sort((a, b) => a.z - b.z);
     stars = Array.from({ length: 46 }, () => ({ u: rnd(.02, .74), v: rnd(.01, .26), r: rnd(2, 5.5), s: rnd(.7, 2.2), p: rnd(0, 6) }));
-    // Fairy lights hang in even swags, running off both edges
-    const n = Math.max(2, Math.round(W / 300)), sw = W / n, dip = 24, at = x => { const f = (x / sw % 1 + 1) % 1; return 3 + dip * 4 * f * (1 - f); };
-    wire = []; for (let x = 0; x <= W; x += 6) wire.push([x, at(x)]);
-    bulbs = []; const gap = sw / 7; for (let i = 0; i < n * 7; i++) { const x = gap * (i + .5); bulbs.push({ x, y: at(x), k: i % 4 === 2 ? 1 : 0, p: i * 1.7, s: rnd(.8, 1.8) }); }
+  };
+
+  // The sky is drawn on its own layer, then cut to the mask
+  const layer = document.createElement('canvas'), k = layer.getContext('2d');
+  const mask = new Image(); mask.src = 'images/sky-mask.webp';
+
+  // Northern lights: tall soft rays along two slow waves, drawn small and scaled up
+  const au = document.createElement('canvas'), a = au.getContext('2d', { willReadFrequently: true }); au.width = 320; au.height = 150;
+  const ray = stops => sprite(1, 100, x => {
+    const l = x.createLinearGradient(0, 0, 0, 100); stops.forEach(([p, col]) => l.addColorStop(p, col));
+    x.fillStyle = l; x.fillRect(0, 0, 1, 100);
+  });
+  const rays = [
+    ray([[0, 'rgba(120,80,220,0)'], [.35, 'rgba(110,110,230,.35)'], [.72, 'rgba(50,220,170,.75)'], [.92, 'rgba(120,255,190,1)'], [1, 'rgba(90,255,170,0)']]),
+    ray([[0, 'rgba(200,70,170,0)'], [.4, 'rgba(150,90,220,.4)'], [.8, 'rgba(40,190,190,.8)'], [1, 'rgba(60,230,180,0)']])
+  ];
+  const aurora = () => {
+    a.clearRect(0, 0, 320, 150); a.globalCompositeOperation = 'lighter';
+    for (let n = 0; n < 2; n++) for (let x = 0; x < 320; x += 2) {
+      const q = x / 320, d = n * 2.4;
+      const foot = 112 - n * 30 + 17 * Math.sin(q * 5.2 + t * .17 + d) + 8 * Math.sin(q * 12 - t * .26 + d);
+      const tall = 78 + 20 * Math.sin(q * 7 + t * .21 + d * 2);
+      const fold = .5 + .2 * Math.sin(q * 31 + 4 * Math.sin(q * 5 + t * .25) + t * .5 + d) + .17 * Math.sin(q * 73 - 6 * Math.sin(q * 3.1 - t * .2) + d) + .13 * Math.sin(q * 127 + 7 * Math.sin(q * 4.3 + t * .15));
+      const band = .5 + .5 * Math.sin(q * 4.4 - t * .19 + d * 1.7);
+      a.globalAlpha = (.2 + .75 * fold) * (.5 + .5 * band) * (n ? .6 : .95);
+      a.drawImage(rays[n], x, foot - tall, 2, tall);
+    }
+  };
+
+  // Santa's sleigh, facing right. One unit is about 1/60 of a reindeer's length
+  const path = (d, x, y) => { k.save(); k.translate(x, y); k.fill(new Path2D(d)); k.restore(); };
+  const line = d => k.stroke(new Path2D(d));
+  const deer = (x, y, ph) => {
+    const s = Math.sin(ph) * 5, q = Math.cos(ph) * 4;
+    k.save(); k.translate(x, y);
+    path('M-17-3C-14-9-2-7 6-8C11-9 14-14 17-21C18-25 22-26 25-24L33-19C34-17 32-15 30-15L24-16C22-10 20 0 12 3C4 6-6 3-12 5C-17 6-20 1-17-3ZM-17-3L-23-7-19 0ZM18-23L13-27 20-26Z', 0, 0);
+    k.lineWidth = 2.6; line(`M12 1L${20 + s} ${7 - q}L${27 + s} ${4 + q}M9 2L${15 - s} ${10 + q}L${21 - s} ${13 - q}M-13 2L${-19 + s} ${9 + q}L${-27 + s} ${8 - q}M-12 2L${-15 - s} ${11 - q}L${-22 - s} ${15 + q}`);
+    k.lineWidth = 1.5; line('M21-24C18-30 18-35 21-40M19-31L13-35M19-35L15-40M23-24C24-29 27-32 31-34M26-30L25-37');
+    k.restore();
+  };
+  const sleigh = (x, y, s, tilt) => {
+    k.save(); k.translate(x, y); k.rotate(tilt); k.scale(s, s);
+    k.globalAlpha = 1; k.fillStyle = k.strokeStyle = '#ffe9b8'; k.lineCap = k.lineJoin = 'round';
+    path('M-34-22C-31-8-34 10-16 11L14 11C28 11 34 0 28-10C25-14 20-11 22-6C22 0 14 0 10-3L-8-3C-20-3-20-16-24-23Z', 0, 0);
+    path('M-22-6C-34-16-28-34-14-34C-3-34 2-20-2-4Z', 0, 0);
+    path('M2-2C0-14 4-23 11-23C18-23 20-12 17-2ZM5-26a6 6 0 1 0 12 0a6 6 0 1 0-12 0ZM4-29C5-39 0-42-5-38C-2-46 12-44 18-30Z', 0, 0);
+    k.lineWidth = 2.6; line('M-34 19L20 19C34 19 41 10 36 2M-20 11L-23 19M12 11L15 19'); k.lineWidth = 3.4; line('M13-15L25-13');
+    k.lineWidth = 1; line('M25-13C60-6 110-8 236-12');
+    [0, 1, 2].forEach(i => deer(92 + i * 62, -2 + Math.sin(t * 5 + i) * 2.5, t * 9 + i * 1.3));
+    k.restore();
   };
 
   const draw = dt => {
@@ -106,8 +160,29 @@ tick(); setInterval(tick, 1000);
     const place = (u, v) => { const [x, y] = map(u, v); return [cx + (x - cx) * zoom, cy + (y - cy) * zoom]; };
     g.clearRect(0, 0, W, H);
 
-    g.globalCompositeOperation = 'lighter';
-    for (const s of stars) { const [x, y] = place(s.u, s.v); spot(white, x, y, s.r, .12 + .75 * Math.max(0, Math.sin(t * s.s + s.p)) ** 3); }
+    // Sky layer
+    const [sx, sy] = place(0, 0), sw = map.w * zoom, sh = map.h * zoom;
+    k.globalCompositeOperation = 'source-over'; k.globalAlpha = 1; k.clearRect(0, 0, W, LH);
+    if (frame++ % 3 === 0 || !dt) aurora(); // it moves slowly, so every third frame is plenty
+    k.globalAlpha = .85; k.drawImage(au, sx, -LH * .12, sw, LH);
+    for (const s of stars) { const [x, y] = place(s.u, s.v); k.globalAlpha = .12 + .75 * Math.max(0, Math.sin(t * s.s + s.p)) ** 3; k.drawImage(white, x - s.r, y - s.r, s.r * 2, s.r * 2); }
+
+    if (!ride && t > nextRide) ride = 0;
+    if (ride !== null) {
+      ride += dt / 15;
+      const s = Math.min(.42, Math.max(.3, W / 3600)), long = 330 * s;
+      const at = e => [-long + e * (W + long * 1.6), navH + (W < 600 ? 6 : 34 + H * .06 * (1 - Math.sin(e * 3.14))) + 3 * Math.sin(e * 26)];
+      const [x, y] = at(ride), [x2, y2] = at(ride + .01);
+      for (let i = 0; i < 2 && dt; i++) sparks.push({ x: x - 30 * s + rnd(-6, 6) * s, y: y + rnd(-8, 20) * s, vx: rnd(-14, 4), vy: rnd(2, 16), a: 1, r: rnd(1.5, 4.5) });
+      sleigh(x, y, s, Math.atan2(y2 - y, x2 - x));
+      if (ride > 1.02) { ride = null; nextRide = t + 16; }
+    }
+    sparks = sparks.filter(p => (p.a -= dt / 2.6) > 0);
+    for (const p of sparks) { p.x += p.vx * dt; p.y += p.vy * dt; k.globalAlpha = p.a * (.55 + .45 * Math.sin(p.a * 40 + p.r * 9)); k.drawImage(amber, p.x - p.r * 2, p.y - p.r * 2, p.r * 4, p.r * 4); k.drawImage(white, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
+
+    k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in';
+    if (mask.naturalWidth) k.drawImage(mask, sx, sy, sw, sh); else k.clearRect(0, 0, W, LH);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; g.drawImage(layer, 0, 0);
     // Firelight: three slow waves out of step never quite repeat
     const fire = .2 + .07 * Math.sin(t * 1.3) + .05 * Math.sin(t * 3.1 + 1) + .03 * Math.sin(t * 7.3);
     spot(amber, ...place(...CABIN), map.w * .17 * zoom, fire);
@@ -134,16 +209,13 @@ tick(); setInterval(tick, 1000);
       else spot(white, f.x, f.y, f.r * 1.7, .85);
     }
 
-    g.globalAlpha = 1; g.strokeStyle = '#1d2b22'; g.lineWidth = 2; g.beginPath(); wire.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-    for (const b of bulbs) {
-      const lit = .55 + .45 * Math.sin(t * b.s + b.p), [col, halo] = tints[b.k], y = b.y + 6;
-      g.globalCompositeOperation = 'lighter'; spot(halo, b.x, y, 19, .25 + .6 * lit); g.globalCompositeOperation = 'source-over';
-      g.globalAlpha = 1; g.fillStyle = '#1d2b22'; g.fillRect(b.x - 2, b.y - 1, 4, 4);
-      g.globalAlpha = .6 + .4 * lit; g.fillStyle = col; g.beginPath(); g.ellipse(b.x, y + 1, 3, 4.6, 0, 0, 7); g.fill();
-    }
     g.globalAlpha = 1;
   };
-  const loop = now => { draw(Math.min(.05, (now - last) / 1000)); last = now; raf = requestAnimationFrame(loop); };
+  const loop = now => {
+    const ms = now - last; draw(Math.min(.05, ms / 1000)); last = now;
+    // On a slow device, drop to a lighter version of the scene, once
+    if (!lite && (slow = ms > 26 ? slow + 1 : Math.max(0, slow - 1)) > 50) { lite = true; size(); }
+    raf = requestAnimationFrame(loop); };
   const run = () => {
     cancelAnimationFrame(raf);
     if (on && seen) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (map) draw(0);
@@ -154,6 +226,8 @@ tick(); setInterval(tick, 1000);
   hero.onpointerleave = () => aim = 0;
   const ro = new ResizeObserver(() => { size(); run(); }); ro.observe(c);
   im.addEventListener('load', () => { size(); run(); });
+  c.addEventListener('contextrestored', () => { size(); run(); });
+  mask.onload = () => { if (map) run(); };
   const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (map) run(); }); io.observe(c);
 }
 

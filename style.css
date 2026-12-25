@@ -34,7 +34,7 @@ a{color:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(46px)}}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0a1422b8,#0a142200 75%),linear-gradient(#0a142299,#0a142200 28%)}
 nav,.greet{position:relative;z-index:2;padding-inline:max(var(--pad),calc((100vw - 1240px)/2))}
-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;padding-block:44px 18px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;padding-block:18px}
 nav a{text-decoration:none;display:inline-block;padding:10px 0;font-weight:500}
 nav a:hover{text-decoration:underline;text-underline-offset:6px}
 nav div{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
