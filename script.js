@@ -62,31 +62,99 @@ tick(); setInterval(tick, 1000);
   show();
 }
 
-/* Snow */
+/* Hero scene: one canvas over the photo draws the fairy lights, stars, window glow and snow.
+   The photo's slow zoom is set in the same loop, so stars and glow stay fixed to it. */
 {
-  const c = $('snow'), g = c.getContext('2d'), btn = $('snowBtn');
-  let on = !matchMedia('(prefers-reduced-motion:reduce)').matches, seen = true, raf = 0, W, H, flakes = [];
+  const c = $('snow'), g = c.getContext('2d'), im = $('scene'), hero = $('top'), btn = $('snowBtn');
+  const CABIN = [.665, .6]; // centre of the cabin, as a fraction of the photo
+  let on = !matchMedia('(prefers-reduced-motion:reduce)').matches, seen = true, raf = 0, last = 0, t = 0;
+  let W = 0, H = 0, flakes = [], stars = [], bulbs = [], wire = [], wind = 0, aim = 0, shot = null, nextShot = 4, map = null;
+
+  // Soft round glows are drawn once and reused, which keeps every frame cheap
+  const glow = rgb => {
+    const s = document.createElement('canvas'), k = s.getContext('2d'); s.width = s.height = 128;
+    const r = k.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(.25, `rgba(${rgb},.45)`); r.addColorStop(1, `rgba(${rgb},0)`);
+    k.fillStyle = r; k.fillRect(0, 0, 128, 128); return s;
+  };
+  const white = glow('255,255,255'), amber = glow('255,176,64'), tints = [['#ffd98a', glow('255,190,90')], ['#ff6a5c', glow('255,70,60')]];
+  const spot = (s, x, y, r, a) => { g.globalAlpha = a; g.drawImage(s, x - r, y - r, r * 2, r * 2); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
   const size = () => {
-    W = c.width = c.offsetWidth; H = c.height = c.offsetHeight;
-    flakes = Array.from({ length: Math.min(150, W / 8) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, p: Math.random() * 6 }));
+    const d = Math.min(devicePixelRatio || 1, 1.5);
+    W = c.offsetWidth; H = c.offsetHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    // Where object-fit: cover puts the photo
+    const w = im.offsetWidth, h = im.offsetHeight, iw = im.naturalWidth || 2000, ih = im.naturalHeight || 1335;
+    const k = Math.max(w / iw, h / ih), [px, py] = getComputedStyle(im).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const ox = (w - iw * k) * px, oy = (h - ih * k) * py;
+    map = (u, v) => [ox + u * iw * k, oy + v * ih * k]; map.w = iw * k;
+    im.style.transformOrigin = map(...CABIN).map(v => v + 'px').join(' ');
+    flakes = Array.from({ length: Math.min(190, W / 6) }, () => { const z = Math.random() ** 2.2; return { x: Math.random() * W, y: Math.random() * H, z, r: .9 + z * 4.2, p: rnd(0, 6) }; })
+      .sort((a, b) => a.z - b.z);
+    stars = Array.from({ length: 46 }, () => ({ u: rnd(.02, .74), v: rnd(.01, .26), r: rnd(2, 5.5), s: rnd(.7, 2.2), p: rnd(0, 6) }));
+    // Fairy lights hang in even swags, running off both edges
+    const n = Math.max(2, Math.round(W / 300)), sw = W / n, dip = 24, at = x => { const f = (x / sw % 1 + 1) % 1; return 3 + dip * 4 * f * (1 - f); };
+    wire = []; for (let x = 0; x <= W; x += 6) wire.push([x, at(x)]);
+    bulbs = []; const gap = sw / 7; for (let i = 0; i < n * 7; i++) { const x = gap * (i + .5); bulbs.push({ x, y: at(x), k: i % 4 === 2 ? 1 : 0, p: i * 1.7, s: rnd(.8, 1.8) }); }
   };
-  const draw = () => {
-    g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath();
-    for (const f of flakes) {
-      f.y += f.r * .38; f.p += .01; f.x += Math.sin(f.p) * .35;
-      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
-      g.moveTo(f.x + f.r, f.y); g.arc(f.x, f.y, f.r, 0, 7);
+
+  const draw = dt => {
+    t += dt; wind += (aim - wind) * Math.min(1, dt * 1.5);
+    const zoom = 1 + .045 * (1 - Math.cos(t * .16)), [cx, cy] = map(...CABIN);
+    im.style.transform = `scale(${zoom})`;
+    const place = (u, v) => { const [x, y] = map(u, v); return [cx + (x - cx) * zoom, cy + (y - cy) * zoom]; };
+    g.clearRect(0, 0, W, H);
+
+    g.globalCompositeOperation = 'lighter';
+    for (const s of stars) { const [x, y] = place(s.u, s.v); spot(white, x, y, s.r, .12 + .75 * Math.max(0, Math.sin(t * s.s + s.p)) ** 3); }
+    // Firelight: three slow waves out of step never quite repeat
+    const fire = .2 + .07 * Math.sin(t * 1.3) + .05 * Math.sin(t * 3.1 + 1) + .03 * Math.sin(t * 7.3);
+    spot(amber, ...place(...CABIN), map.w * .17 * zoom, fire);
+    spot(amber, ...place(.7, .68), map.w * .08 * zoom, fire * .9);
+
+    if (!shot && t > nextShot) shot = { u: rnd(.3, .6), v: rnd(.02, .1), a: 0 };
+    if (shot) {
+      shot.a += dt / 1.1;
+      const e = shot.a, [x, y] = place(shot.u + e * .2, shot.v + e * .1), l = map.w * .07 * Math.sin(Math.min(1, e) * Math.PI);
+      const q = g.createLinearGradient(x, y, x - l, y - l * .33); q.addColorStop(0, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)');
+      g.globalAlpha = Math.sin(Math.min(1, e) * Math.PI); g.strokeStyle = q; g.lineWidth = 2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - l, y - l * .33); g.stroke(); spot(white, x, y, 7, g.globalAlpha);
+      if (e >= 1) { shot = null; nextShot = t + rnd(7, 13); }
     }
-    g.fill(); raf = requestAnimationFrame(draw);
+    g.globalCompositeOperation = 'source-over';
+
+    // Near flakes are bigger, faster and softer than far ones
+    for (const f of flakes) {
+      f.y += (14 + f.z * 62) * dt; f.p += dt * (.6 + f.z);
+      f.x += (Math.sin(f.p) * 12 + (wind + Math.sin(t * .23) * 10) * (.3 + f.z)) * dt;
+      if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+      if (f.x > W + 8) f.x = -8; else if (f.x < -8) f.x = W + 8;
+      if (f.r < 2) { g.globalAlpha = .7; g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r * .75, 0, 7); g.fill(); }
+      else spot(white, f.x, f.y, f.r * 1.7, .85);
+    }
+
+    g.globalAlpha = 1; g.strokeStyle = '#1d2b22'; g.lineWidth = 2; g.beginPath(); wire.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    for (const b of bulbs) {
+      const lit = .55 + .45 * Math.sin(t * b.s + b.p), [col, halo] = tints[b.k], y = b.y + 6;
+      g.globalCompositeOperation = 'lighter'; spot(halo, b.x, y, 19, .25 + .6 * lit); g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1; g.fillStyle = '#1d2b22'; g.fillRect(b.x - 2, b.y - 1, 4, 4);
+      g.globalAlpha = .6 + .4 * lit; g.fillStyle = col; g.beginPath(); g.ellipse(b.x, y + 1, 3, 4.6, 0, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
   };
+  const loop = now => { draw(Math.min(.05, (now - last) / 1000)); last = now; raf = requestAnimationFrame(loop); };
   const run = () => {
     cancelAnimationFrame(raf);
-    if (on && seen) draw(); else if (!on) g.clearRect(0, 0, W, H);
-    btn.textContent = on ? 'Stop the snow' : 'Let it snow';
+    if (on && seen) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (map) draw(0);
+    btn.textContent = on ? 'Pause the scene' : 'Play the scene';
   };
   btn.onclick = () => { on = !on; run(); };
+  hero.onpointermove = e => { if (e.pointerType === 'mouse') aim = (e.clientX / W - .5) * 110; };
+  hero.onpointerleave = () => aim = 0;
   const ro = new ResizeObserver(() => { size(); run(); }); ro.observe(c);
-  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }); io.observe(c);
+  im.addEventListener('load', () => { size(); run(); });
+  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (map) run(); }); io.observe(c);
 }
 
 /* Turkey timer: 20 min per kg, plus 70 min under 4 kg or 90 min from 4 kg */
