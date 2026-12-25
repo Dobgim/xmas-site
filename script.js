@@ -19,8 +19,8 @@ function tick() {
   $('u-days').hidden = today;
   $('u-days').style.display = today ? 'none' : '';
   $('when').textContent = today
-    ? 'It is Christmas Day. Put the kettle on, there is still this much of it left.'
-    : `Come in from the cold. This is how long until Christmas ${end.getFullYear()}.`;
+    ? 'Left of Christmas Day'
+    : `Until Christmas ${end.getFullYear()}`;
 }
 tick(); setInterval(tick, 1000);
 
