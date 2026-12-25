@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas at home</title>
+<meta name="claude:search" content="A Christmas website with full-bleed winter photography. It counts down to Christmas, works out when to put the turkey in the oven, gives three festive recipes, shows carol lyrics with a music-box tune, has a photo gallery, counts down to New Year with a resolutions list, and lets you make a photo Christmas or New Year card to save.">
+<meta name="description" content="A Christmas countdown, turkey timer, festive recipes, carols, a New Year countdown and a photo card maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="images/cabin.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero" id="top">
+  <img src="images/cabin.webp" alt="A wooden cabin with glowing windows in a snowy forest at night" fetchpriority="high">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a class="brand" href="#top">Christmas at home</a>
+    <div>
+      <a href="#dinner">Dinner</a>
+      <a href="#recipes">Recipes</a>
+      <a href="#traditions">Traditions</a>
+      <a href="#carols">Carols</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#newyear">New Year</a>
+      <a href="#card">Make a card</a>
+    </div>
+  </nav>
+  <div class="greet">
+    <h1>Merry Christmas</h1>
+    <p id="when">Come in from the cold. There is something in the oven and a song on the way.</p>
+    <dl id="count" aria-label="Countdown"></dl>
+    <p class="acts"><a class="btn" href="#card">Make a card</a><button class="quiet" id="snowBtn" type="button">Stop the snow</button></p>
+  </div>
+</header>
+
+<main id="main">
+<section class="dinner" id="dinner">
+  <img src="images/bauble.webp" alt="A single red bauble hanging from a fir branch" loading="lazy">
+  <div>
+    <h2>When does the turkey go in?</h2>
+    <p>Tell us the weight and when you want to eat. The timings are for an unstuffed bird at 190°C, 170°C fan or gas mark 5.</p>
+    <form id="calc">
+      <label for="kg">Turkey weight <output id="kgOut" for="kg">5 kg</output></label>
+      <input id="kg" type="range" min="2" max="10" step="0.5" value="5">
+      <label for="eat">Dinner is at</label>
+      <input id="eat" type="time" value="15:00" required>
+    </form>
+    <ol id="plan" aria-live="polite"></ol>
+    <p class="note">Ovens vary. The turkey is ready when the thickest part of the thigh and breast reaches 74°C and the juices run clear.</p>
+  </div>
+</section>
+
+<section class="recipes band" id="recipes">
+  <h2>Three things worth making</h2>
+  <div class="cols" id="recipeList"></div>
+</section>
+
+<section class="trad" id="traditions">
+  <figure class="wide">
+    <img src="images/market-square.webp" alt="A Christmas market at night, seen from above, with a lit tree among the stalls" loading="lazy">
+    <figcaption>
+      <h2>Old customs, still going</h2>
+      <p>Christmas markets grew out of the winter fairs of German-speaking Europe, where townspeople stocked up for the cold months.</p>
+    </figcaption>
+  </figure>
+  <div class="band cols">
+    <article>
+      <img src="images/living-room.webp" alt="A decorated Christmas tree in a bright living room" loading="lazy">
+      <h3>The tree indoors</h3>
+      <p>A German custom that swept Britain after an 1848 magazine engraving showed Queen Victoria’s family gathered around theirs.</p>
+    </article>
+    <article>
+      <img src="images/wreath.webp" alt="A wreath of evergreens and dried orange on a green door" loading="lazy">
+      <h3>The wreath on the door</h3>
+      <p>Evergreens keep their colour when all else is bare, so they came to stand for life lasting through the winter.</p>
+    </article>
+    <article>
+      <img src="images/tallinn.webp" alt="The Christmas market and tree in Tallinn’s Town Hall Square" loading="lazy">
+      <h3>The tree in the square</h3>
+      <p>Tallinn traces its Town Hall Square tree back to 1441. Riga says its own came first, and the two still argue about it.</p>
+    </article>
+  </div>
+</section>
+
+<section class="carols band" id="carols">
+  <div>
+    <h2>Sing something</h2>
+    <p>Pick a song, press play for a music-box version of the tune, and join in.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Choose a carol"></div>
+    <button class="btn pale" id="play" type="button">Play the tune</button>
+  </div>
+  <div id="lyrics" aria-live="polite"></div>
+</section>
+
+<section class="gallery band" id="gallery">
+  <h2>Around the house and out in the snow</h2>
+  <div id="grid"></div>
+</section>
+
+<section class="newyear" id="newyear">
+  <div class="sky">
+    <img src="images/fireworks.webp" alt="A large white firework bursting over a city skyline at dusk" loading="lazy">
+    <div>
+      <h2>Happy New Year</h2>
+      <p id="nyWhen">One more reason to stay up late.</p>
+      <dl id="nyCount" aria-label="Countdown to New Year"></dl>
+    </div>
+  </div>
+  <div class="band resolve">
+    <div>
+      <h3 id="resTitle">What will you do with the new year?</h3>
+      <p>Write down a few things for the year ahead and tick them off as you go. Your list stays on this device.</p>
+      <form id="resForm">
+        <label for="resIn">Add a resolution</label>
+        <div><input id="resIn" maxlength="80" placeholder="Call home every Sunday" autocomplete="off" required><button class="btn">Add</button></div>
+      </form>
+      <ul id="resList" aria-labelledby="resTitle"></ul>
+      <p class="note" id="resNote" role="status"></p>
+    </div>
+    <img src="images/toast.webp" alt="Friends raising glasses and holding sparklers" loading="lazy">
+  </div>
+  <div class="band cols customs">
+    <article><h3>Spain eats twelve grapes</h3><p>One for each stroke of midnight. Finish them all in time and the year should be a lucky one.</p></article>
+    <article><h3>Denmark jumps</h3><p>People climb onto chairs and sofas, then leap off at midnight to land in the new year together.</p></article>
+    <article><h3>Scotland waits for a knock</h3><p>The first visitor after midnight is the first-foot, who by tradition brings coal, shortbread or whisky.</p></article>
+  </div>
+</section>
+
+<section class="card band" id="card">
+  <div>
+    <h2>Send someone a card</h2>
+    <form id="cardForm">
+      <fieldset class="greeting">
+        <legend>Greeting</legend>
+        <label><input type="radio" name="greet" id="greet-xmas" value="xmas" checked> Merry Christmas</label>
+        <label><input type="radio" name="greet" id="greet-ny" value="ny"> Happy New Year</label>
+      </fieldset>
+      <fieldset>
+        <legend>Picture</legend>
+        <div id="pics"></div>
+      </fieldset>
+      <label for="to">To</label>
+      <input id="to" maxlength="30" placeholder="Their name" autocomplete="off">
+      <label for="msg">Message</label>
+      <textarea id="msg" rows="3" maxlength="140">Wishing you a warm house, a full table and good company.</textarea>
+      <label for="from">From</label>
+      <input id="from" maxlength="30" placeholder="Your name" autocomplete="off">
+      <button class="btn">Save the card</button>
+      <p class="note" id="saved" role="status">You can also right-click the card, or press and hold it on a phone, to save it.</p>
+    </form>
+  </div>
+  <img id="cardOut" alt="Preview of your card" width="1200" height="800">
+</section>
+</main>
+
+<footer class="band">
+  <p class="bye">Goodnight, and mind the ice.</p>
+  <details>
+    <summary>Photo credits</summary>
+    <p>All photographs are from Unsplash.</p>
+    <ul>
+      <li><a href="https://unsplash.com/photos/a-house-in-the-middle-of-a-snow-covered-forest-QJ2nHy1YGFY">Cabin</a> by Dennis Haug</li>
+      <li><a href="https://unsplash.com/photos/red-bauble-hanging-from-a-christmas-tree-branch-R5tmKp6tg0U">Bauble</a> by Carina Maria</li>
+      <li><a href="https://unsplash.com/photos/a-golden-roasted-turkey-garnished-with-oranges-and-rosemary-px71RmzGaPM">Roast</a> by Prchi Palwe</li>
+      <li><a href="https://unsplash.com/photos/brown-cookies-on-white-ceramic-plate-3DrCZblTGoQ">Gingerbread</a> by Casey Chae</li>
+      <li><a href="https://unsplash.com/photos/close-up-photography-of-sliced-orange-fruit-on-brown-cooking-pot-bXi4eg4jyuU">Mulled wine</a> by Hannah Pemberton</li>
+      <li><a href="https://unsplash.com/photos/green-and-silver-cooking-pot-1JKQ3PmKfJg">Hot chocolate</a> by Hanna Balan</li>
+      <li><a href="https://unsplash.com/photos/photo-of-green-door-wreath-mounted-in-green-wooden-door-cOE85BJq33c">Wreath</a> by Jez Timms</li>
+      <li><a href="https://unsplash.com/photos/green-thread-beside-brown-thread-and-green-thread-YKR4gw-dgVs">Gifts</a> by Erica Marsland Huynh</li>
+      <li><a href="https://unsplash.com/photos/lit-village-pkDKjsPAAi4">Market square</a> by Daniels Joffe</li>
+      <li><a href="https://unsplash.com/photos/people-walking-on-street-near-buildings-during-daytime-KzOMu0MvtBQ">Tallinn</a> by Hert Niks</li>
+      <li><a href="https://unsplash.com/photos/snowy-forest-path-with-sun-shining-through-trees-GulQlC2BJVc">Forest</a> by Kevin Mueller</li>
+      <li><a href="https://unsplash.com/photos/cozy-living-room-decorated-for-christmas-with-a-tree-lcr5Br34gxQ">Living room</a> by Jasmin Friesen</li>
+      <li><a href="https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-christmas-tree-BVqlunjw5Qk">Tree night</a> by Jonas Allert</li>
+      <li><a href="https://unsplash.com/photos/green-and-brown-pine-cone-on-red-and-white-ceramic-plate-xId-wchp2Dg">Table</a> by Johannes Plenio</li>
+      <li><a href="https://unsplash.com/photos/green-and-brown-christmas-wreath-e9jV1ZyrOmg">Blue door</a> by Erwan Hesry</li>
+      <li><a href="https://unsplash.com/photos/shallow-focus-photography-of-red-bauble-on-christmas-tree--Qf9JKLysUg">Ornaments</a> by freestocks</li>
+      <li><a href="https://unsplash.com/photos/fireworks-during-night-time-Tak_L_BzIrE">Fireworks</a> by Matthew Landers</li>
+      <li><a href="https://unsplash.com/photos/a-person-holding-a-sparkler-in-their-hands-mUJIi5xhqfw">Sparkler</a> by Julia Elliot</li>
+      <li><a href="https://unsplash.com/photos/woman-in-white-long-sleeve-shirt-holding-clear-wine-glass-ocb4ft1qyjA">Toast</a> by Kateryna Hliznitsova</li>
+    </ul>
+  </details>
+  <a href="#top">Back to the top</a>
+</footer>
+
+<dialog id="box" aria-label="Photo">
+  <img id="boxImg" alt="">
+  <p id="boxCap"></p>
+  <div><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="shut">Close</button></div>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>
